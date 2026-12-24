@@ -210,8 +210,27 @@
 
     .projects { padding-block: 84px 96px; }
 
-    .projects > h2 {
-      margin-bottom: 28px;
+    .projects > h2 { margin-bottom: 28px; }
+
+    .about { border-top: 1px solid var(--line); padding-block: 72px 84px; }
+
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 64px;
+    }
+
+    .about p {
+      max-width: 540px;
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .about .featured-link { margin-top: 12px; }
+
+    .projects > h2, .about h2 {
       font-size: clamp(32px, 4vw, 44px);
       letter-spacing: -0.035em;
     }
@@ -311,6 +330,8 @@
     .footer-inner {
       display: flex;
       justify-content: space-between;
+      gap: 12px 40px;
+      line-height: 1.6;
       color: var(--muted);
       font-size: 13px;
     }
@@ -321,7 +342,8 @@
         linear-gradient(180deg, rgba(7, 8, 58, 0.92) 0%, rgba(7, 8, 58, 0.82) 55%, rgba(7, 8, 58, 0.3) 100%),
         #0a2a7a url("assets/ocean.webp") center / cover; }
       .rose-panel { width: 100%; max-width: 560px; }
-      .featured { grid-template-columns: 1fr; }
+      .featured, .about-inner { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; }
     }
 
     @media (max-width: 620px) {
@@ -341,7 +363,7 @@
       .featured-copy { padding: 28px 24px; }
       pre { font-size: 12px; padding: 20px 24px; }
       .code-bar { padding-inline: 24px; }
-      .footer-inner { gap: 12px; flex-direction: column; }
+      .about { padding-block: 52px 56px; }
     }
 
     @media (max-width: 380px) {
@@ -367,7 +389,7 @@
   </header>
 
   <main>
-    <section class="hero" id="about">
+    <section class="hero">
       <div class="shell hero-inner">
       <div>
         <h1>Tools for a changing ocean.</h1>
@@ -452,11 +474,23 @@ result = model.<span class="fn">return_value</span>(
         </figure>
       </article>
     </section>
+
+    <section class="about" id="about">
+      <div class="shell about-inner">
+        <h2>About me</h2>
+        <div>
+          <p>I'm Alex Gray. I have worked in offshore transport and installation (T&amp;I) and metocean analysis since 2021.</p>
+          <p>My PhD, from Imperial College London, was an experimental study of how wind affects extreme ocean waves.</p>
+          <a class="featured-link" href="https://spiral.imperial.ac.uk/entities/publication/64a5d7a4-71bb-40b7-a0d2-4f232fa8f3e4" target="_blank" rel="noreferrer">Read the thesis on Spiral <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="shell footer-inner">
-      <span>© <span id="year">2026</span> Gray Oceanic</span>
+      <span>© <span id="year">2026</span> Gray Oceanic Limited</span>
+      <span class="legal">Registered in England and Wales, company number 14705397. Registered office: 86-90 Paul Street, London, EC2A 4NE.</span>
       <a href="https://github.com/alexeagray" target="_blank" rel="noreferrer">github.com/alexeagray</a>
     </div>
   </footer>
