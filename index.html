@@ -225,6 +225,25 @@
       background: var(--card);
     }
 
+    .featured + .featured { margin-top: 28px; }
+
+    .shot {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      background: var(--ink);
+    }
+
+    .shot img { display: block; width: 100%; height: auto; }
+
+    .shot figcaption {
+      margin: auto 0;
+      padding: 14px 28px;
+      color: var(--on-dark-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
     .featured-copy {
       display: flex;
       flex-direction: column;
@@ -386,7 +405,7 @@
     </section>
 
     <section class="shell projects" id="projects">
-      <h2>Selected project</h2>
+      <h2>Selected projects</h2>
 
       <article class="featured">
         <div class="featured-copy">
@@ -418,6 +437,18 @@ result = model.<span class="fn">return_value</span>(
 
 <span class="kw">print</span>(result.quantiles[<span class="str">0.5</span>])</code></pre>
         </div>
+      </article>
+
+      <article class="featured">
+        <div class="featured-copy">
+          <h3>Seaspell</h3>
+          <p>Weather windows for offshore wind installation. Seaspell checks one or two public forecasts against the wave and wind limits of each activity, then shows when there is a window long enough to work.</p>
+          <p class="meta">Web app · In development · Indicative only, not for decision support</p>
+        </div>
+        <figure class="shot">
+          <img src="assets/seaspell.webp" width="1440" height="1012" loading="lazy" alt="Seaspell showing a wave forecast map of the North Sea with wind farm outlines, beside a panel for choosing the site, forecasts and activities">
+          <figcaption>Weather data by Open-Meteo (CC BY 4.0). Wind farms from EMODnet. Map by OpenFreeMap, ©&nbsp;OpenMapTiles, data from OpenStreetMap.</figcaption>
+        </figure>
       </article>
     </section>
   </main>
