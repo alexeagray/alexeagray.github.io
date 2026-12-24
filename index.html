@@ -89,7 +89,7 @@
       position: relative;
       isolation: isolate;
       color: var(--on-dark);
-      background: #0a2a7a url("assets/bloom.webp") top / cover;
+      background: #0a2a7a url("assets/bloom.webp") center / cover;
     }
 
     .hero-canvas {
@@ -111,7 +111,7 @@
       z-index: -1;
       background:
         linear-gradient(90deg, rgba(7, 8, 58, 0.7) 0%, rgba(7, 8, 58, 0.64) 42%, rgba(7, 8, 58, 0) 78%),
-        linear-gradient(180deg, rgba(7, 8, 58, 0.5) 0, transparent 130px);
+        linear-gradient(180deg, rgba(7, 8, 58, 0.74) 0, rgba(7, 8, 58, 0.62) 76px, transparent 180px);
     }
 
     .hero-inner {
@@ -529,8 +529,8 @@ result = model.<span class="fn">return_value</span>(
     };
     sectors.forEach((s) => ["pointerenter", "focus", "click"].forEach((e) => s.addEventListener(e, () => show(s))));
 
-    // An algal bloom drifting on the sea, seen towards the horizon.
-    // The colour ramp is measured from the original ocean photo. The CSS background is the fallback.
+    // An algal bloom drifting on the sea, seen from above.
+    // The colours and layout follow the original ocean photo. The CSS background is the fallback.
     (() => {
       const still = matchMedia("(prefers-reduced-motion: reduce)");
       const canvas = document.querySelector(".hero-canvas");
@@ -549,7 +549,6 @@ result = model.<span class="fn">return_value</span>(
         precision highp float;
         uniform vec2 size;      // canvas, in CSS pixels
         uniform float scale;    // canvas pixels per CSS pixel
-        uniform float horizon;  // CSS pixels from the top
         uniform float t;
 
         float hash(vec2 p) {
@@ -563,7 +562,7 @@ result = model.<span class="fn">return_value</span>(
           return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
                      mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
         }
-        // px is the footprint of one pixel: octaves finer than it fade out, so the distance does not shimmer.
+        // px is the footprint of one pixel: octaves finer than it fade out, so they do not shimmer.
         float fbm(vec2 p, float px) {
           float sum = 0.0, a = 0.5;
           for (int i = 0; i < 5; i++) {
@@ -574,51 +573,80 @@ result = model.<span class="fn">return_value</span>(
           }
           return sum / 0.97;
         }
-        vec3 ramp(float x) {
-          vec3 c = vec3(0.004, 0.003, 0.261);
-          c = mix(c, vec3(0.012, 0.055, 0.415), smoothstep(0.00, 0.10, x));
-          c = mix(c, vec3(0.031, 0.243, 0.553), smoothstep(0.10, 0.24, x));
-          c = mix(c, vec3(0.040, 0.539, 0.732), smoothstep(0.24, 0.44, x));
-          c = mix(c, vec3(0.047, 0.778, 0.726), smoothstep(0.44, 0.60, x));
-          c = mix(c, vec3(0.174, 0.881, 0.731), smoothstep(0.60, 0.72, x));
-          c = mix(c, vec3(0.574, 0.939, 0.736), smoothstep(0.72, 0.85, x));
-          return mix(c, vec3(0.861, 0.931, 0.680), smoothstep(0.85, 1.00, x));
+        float segment(vec2 p, vec2 a, vec2 b) {
+          vec2 d = b - a;
+          return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
         }
         void main() {
+          // Picture coordinates: 1.5 wide and 1 high, scaled to cover the canvas.
           vec2 css = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
-          float below = css.y - horizon;
-          float across = css.x - size.x * 0.62;
+          float fit = max(size.x / 1.5, size.y);
+          vec2 p = (css - size * 0.5) / fit + vec2(0.75, 0.5);
+          float px = 1.0 / fit / scale;
 
-          // Sky: deep navy down to a teal glow on the horizon.
-          float up = clamp(-below / 190.0, 0.0, 1.0);
-          float glow = exp(-abs(across) / (size.x * 0.45));
-          vec3 sky = ramp(mix(0.30 + 0.22 * glow, 0.04, pow(up, 0.55)));
+          // Slow currents bend everything together.
+          vec2 slow = vec2(fbm(p * 2.2 + vec2(t * 0.020, 3.0), px), fbm(p * 2.2 + vec2(7.0, -t * 0.017), px)) - 0.5;
+          vec2 curl = vec2(fbm(p * 5.0 + 3.0 * slow + vec2(2.0, t * 0.025), px * 2.0), fbm(p * 5.0 + 3.0 * slow + vec2(9.0 - t * 0.022, 5.0), px * 2.0)) - 0.5;
+          vec2 w = p + 0.20 * slow + 0.07 * curl;
 
-          float d = max(below, 0.0) + 5.0;
-          float z = 420.0 / d;                       // distance
-          vec2 sea = vec2(across * z / 420.0, z);
-          float px = z * z / 420.0 / scale;          // depth covered by one pixel
-          vec2 p = sea * vec2(1.25, 0.85) + vec2(t * 0.010, t * 0.016);
-          float s = px * 0.85;
+          float rag = fbm(p * 13.0 + 5.0 * curl + 40.0, px * 13.0) - 0.5;
 
-          // Eddies: noise folded through itself twice.
-          vec2 q = vec2(fbm(p + vec2(0.0, t * 0.020), s), fbm(p + vec2(5.2, 1.3 - t * 0.017), s));
-          vec2 r = vec2(fbm(p + 2.6 * q + vec2(1.7, 9.2) + t * 0.022, s * 2.0),
-                        fbm(p + 2.6 * q + vec2(8.3, 2.8) - t * 0.019, s * 2.0));
-          float body = fbm(p + 2.4 * r, s * 2.5);
-          float threads = 1.0 - abs(2.0 * fbm(p * 1.7 + 3.4 * r + 4.0, s * 5.0) - 1.0);
-          float bloom = smoothstep(0.30, 0.74, body);
-          float x = 0.06 + 0.60 * bloom + 0.42 * bloom * pow(threads, 5.0) + 0.22 * (q.x - 0.5);
+          // Open water: cobalt on the left, cyan in the middle, deep blue at the lower right.
+          float tone = fbm(w * vec2(2.6, 4.0) + 12.0, px * 3.0);
+          vec3 c = mix(vec3(0.03, 0.40, 0.84), vec3(0.05, 0.62, 0.84), smoothstep(-0.04, 0.26, w.x));
+          float inner = length((w - vec2(0.62, 0.50)) / vec2(0.50, 0.38));
+          c = mix(c, vec3(0.05, 0.78, 0.78), smoothstep(1.02, 0.80, inner + 0.5 * rag));
+          c = mix(c, vec3(0.04, 0.40, 0.60), 0.9 * smoothstep(0.55, 0.38, tone + 0.25 * rag) * smoothstep(0.25, 0.6, w.x));
+          c = mix(c, vec3(0.03, 0.34, 0.58), smoothstep(1.10, 1.45, w.x + w.y) * 0.9);
+          c = mix(c, vec3(0.01, 0.12, 0.48), smoothstep(1.55, 2.05, w.x + w.y + 0.5 * (tone - 0.5)) * 0.9);
+          c = mix(c, vec3(0.01, 0.10, 0.45), smoothstep(0.80, 1.02, w.y) * 0.8);
+          float pale = smoothstep(0.56, 0.72, tone) * smoothstep(0.25, 0.5, w.x) * smoothstep(1.2, 0.8, w.x);
+          c = mix(c, vec3(0.50, 0.93, 0.86), pale * 0.8);
 
-          // Wind ripples, fading with distance.
-          vec2 w = sea * vec2(26.0, 60.0);
-          float ripple = noise(w + vec2(t * 0.5, t * 1.1) + 6.0 * q) + noise(w * 1.9 - vec2(t * 0.6, -t * 1.4)) - 1.0;
-          x += 0.085 * ripple * (1.0 - smoothstep(0.004, 0.022, px));
+          // The plume: nested folds around a dark core, running in from the top right.
+          vec2 b = w + vec2(0.0, 0.10 * sin((w.x - 0.75) * 4.2));
+          float core = segment(b, vec2(1.60, 0.02), vec2(0.96, 0.52));
+          float hull = segment(b, vec2(1.60, 0.0), vec2(0.82, 0.62)) + 0.16 * (tone - 0.5) + 0.10 * curl.x + 0.11 * rag;
+          float reach = 0.185;
+          float along = dot(b, normalize(vec2(-0.64, 0.50)));
+          float fold = core + 0.035 * curl.y + 0.030 * rag;
+          float streak = fbm(vec2(fold * 26.0, along * 3.0 - t * 0.03) + 2.0 * curl, px * 26.0);
+          vec3 bloom = mix(vec3(0.02, 0.79, 0.62), vec3(0.34, 0.92, 0.76), smoothstep(0.38, 0.66, streak));
+          float yellow = smoothstep(0.018, 0.034, fold) * smoothstep(0.078, 0.046, fold + 0.10 * (streak - 0.5))
+                       + 0.8 * smoothstep(0.012, 0.0, abs(fold - 0.104)) * smoothstep(0.42, 0.56, streak) + smoothstep(0.56, 0.68, streak) * 0.9;
+          bloom = mix(bloom, vec3(0.94, 0.94, 0.70), clamp(yellow, 0.0, 1.0) * (0.55 + 0.40 * smoothstep(0.36, 0.52, streak)));
+          bloom = mix(bloom, vec3(0.03, 0.60, 0.56), 0.55 * smoothstep(0.04, 0.16, rag) * smoothstep(0.05, 0.10, fold));
+          bloom = mix(bloom, vec3(0.03, 0.42, 0.48), 0.9 * smoothstep(0.020, 0.008, fold));
+          float inside = smoothstep(reach + 0.006, reach - 0.006, hull);
 
-          vec3 water = ramp(clamp(x, 0.0, 1.0));
-          float haze = exp(-max(below, 0.0) / 16.0);
-          water = mix(water, ramp(0.27 + 0.20 * glow), haze * 0.7);
-          gl_FragColor = vec4(mix(sky, water, smoothstep(-0.8, 0.8, below)), 1.0);
+          // A thinner arm along the bottom.
+          float arm = segment(w, vec2(0.48, 0.90), vec2(1.08, 0.78)) + 0.16 * (tone - 0.5) + 0.12 * curl.y + 0.12 * rag;
+          float lower = smoothstep(0.052, 0.034, arm);
+          c = mix(c, vec3(0.03, 0.42, 0.56), 0.7 * smoothstep(reach + 0.07, reach, hull));
+          c = mix(c, mix(vec3(0.05, 0.78, 0.66), vec3(0.62, 0.93, 0.72), smoothstep(0.45, 0.62, streak)), lower);
+          c = mix(c, bloom, inside);
+
+          // Wrinkled film.
+          vec2 g = mat2(0.8, 0.6, -0.6, 0.8) * (p + 0.05 * slow) * 230.0;
+          g += 0.9 * vec2(noise(g * 0.5), noise(g * 0.5 + 8.0));
+          float grain = 2.0 * noise(g) - 1.0;
+          c *= 1.0 + 0.22 * grain * (1.0 - 0.85 * max(inside, lower)) * (1.0 - smoothstep(0.0025, 0.006, px));
+
+          // Clumps of dark specks, thickest along the edges of the bloom.
+          float rim = smoothstep(0.20, 0.02, abs(inner - 1.12 + 0.5 * (tone - 0.5))) * smoothstep(0.95, 0.6, w.x);
+          float skirt = smoothstep(0.17, 0.02, hull - reach) * (1.0 - inside);
+          float corner = smoothstep(0.80, 0.98, w.y) * smoothstep(1.3, 0.2, w.x);
+          float patches = smoothstep(0.42, 0.62, fbm(w * 5.5 + 30.0, px * 5.0));
+          float dense = max(rim * (0.45 + 0.75 * patches), max(skirt * (0.42 + 0.48 * patches), corner));
+          dense = max(dense, (0.18 + 0.52 * patches) * smoothstep(0.35, 0.65, w.x)) * (1.0 - lower);
+          dense = mix(dense, 0.16 + 0.35 * smoothstep(0.022, 0.010, fold), inside);
+          vec2 m = (p + 0.05 * slow) * 215.0;
+          m += 1.2 * vec2(noise(m * 0.6 + 3.0), noise(m * 0.6 + 17.0));
+          float speck = 0.52 * noise(m) + 0.48 * noise(m * 0.30 + 5.0);
+          float edge = 0.80 - 0.42 * clamp(dense, 0.0, 1.1);
+          c = mix(c, vec3(0.008, 0.02, 0.34), 0.95 * smoothstep(edge, edge + 0.16, speck));
+
+          gl_FragColor = vec4(c, 1.0);
         }`));
       gl.bindAttribLocation(program, 0, "p");
       gl.linkProgram(program);
@@ -629,7 +657,7 @@ result = model.<span class="fn">return_value</span>(
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       const uniform = (name) => gl.getUniformLocation(program, name);
-      const size = uniform("size"), scale = uniform("scale"), horizon = uniform("horizon"), time = uniform("t");
+      const size = uniform("size"), scale = uniform("scale"), time = uniform("t");
 
       let frame = 0, visible = true, last = 0, elapsed = 40, quality = 1.25, frames = 0, spent = 0;
       const paint = () => {
@@ -645,7 +673,6 @@ result = model.<span class="fn">return_value</span>(
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(size, w, h);
         gl.uniform1f(scale, ratio);
-        gl.uniform1f(horizon, w > 900 ? 196 : 92);
         paint();
       };
       const draw = (now) => {
