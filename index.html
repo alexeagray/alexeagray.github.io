@@ -1,41 +1,545 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Coming Soon</title>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f3f4f6;
-        }
-        .container {
-            text-align: center;
-        }
-        h1 {
-            font-size: 3rem;
-            color: #333;
-        }
-        p {
-            font-size: 1.5rem;
-            color: #666;
-        }
-        .countdown {
-            font-size: 2rem;
-            color: #ff5722;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08161f">
+  <meta name="description" content="Gray Oceanic — practical tools for marine and environmental analysis.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%2308161f'/><path d='M12 36c8 0 8-5 16-5s8 5 16 5 8-5 8-5M12 46c8 0 8-5 16-5s8 5 16 5 8-5 8-5M32 14v14' fill='none' stroke='%23f3f1e8' stroke-width='4' stroke-linecap='round'/></svg>">
+  <title>Gray Oceanic</title>
+  <style>
+    :root {
+      --ink: #08161f;
+      --ink-2: #102631;
+      --paper: #f3f1e8;
+      --paper-2: #e9eadf;
+      --sea: #89c7c3;
+      --sea-strong: #4d9e9b;
+      --coral: #f09b72;
+      --line: rgba(8, 22, 31, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 82% 12%, rgba(137, 199, 195, 0.12), transparent 20rem),
+        var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1180px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .nav {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+    }
+
+    .brand-mark svg { width: 22px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-block: 6px;
+    }
+
+    .nav-links a:hover { border-bottom-color: var(--ink); }
+
+    .hero {
+      min-height: 520px;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      align-items: center;
+      gap: 64px;
+      padding-block: 58px 78px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 22px;
+      color: #3c6867;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--sea-strong);
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(58px, 7vw, 94px);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.92;
+    }
+
+    .hero-copy {
+      max-width: 520px;
+      margin: 28px 0 34px;
+      color: #405159;
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: var(--ink);
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(8, 22, 31, 0.12);
+    }
+
+    .button-secondary {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .hero-art {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: var(--ink);
+      box-shadow: 0 24px 70px rgba(8, 22, 31, 0.16);
+    }
+
+    .plot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .plot-grid { stroke: rgba(243, 241, 232, 0.12); stroke-width: 1; }
+    .plot-axis { stroke: rgba(243, 241, 232, 0.5); stroke-width: 1; }
+    .plot-area { fill: url(#area); }
+    .plot-line { fill: none; stroke: #a9d5d0; stroke-width: 3; }
+    .plot-point { fill: var(--coral); stroke: var(--ink); stroke-width: 3; }
+
+    .plot-label {
+      position: absolute;
+      left: 28px;
+      top: 24px;
+      color: rgba(243, 241, 232, 0.62);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .plot-stat {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      min-width: 150px;
+      padding: 15px 16px;
+      border: 1px solid rgba(243, 241, 232, 0.18);
+      border-radius: 4px;
+      background: rgba(8, 22, 31, 0.82);
+      backdrop-filter: blur(8px);
+      color: var(--paper);
+    }
+
+    .plot-stat span {
+      display: block;
+      color: rgba(243, 241, 232, 0.58);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .plot-stat strong {
+      display: block;
+      margin-top: 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: 400;
+    }
+
+    .projects {
+      border-top: 1px solid var(--line);
+      padding-block: 68px 90px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 5vw, 54px);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+    }
+
+    .section-heading p {
+      margin: 0 0 7px;
+      color: #667278;
+      font-size: 13px;
+    }
+
+    .featured {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      min-height: 410px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .featured-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 42px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: #546266;
+      background: rgba(243, 241, 232, 0.7);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .featured h3 {
+      margin: 30px 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 5vw, 62px);
+      font-weight: 400;
+      letter-spacing: -0.04em;
+    }
+
+    .featured-copy > div > p {
+      max-width: 520px;
+      margin: 0;
+      color: #536268;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .featured-link {
+      width: fit-content;
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 5px;
+    }
+
+    .featured-link span { transition: transform 180ms ease; }
+    .featured-link:hover span { transform: translateX(4px); }
+
+    .code-panel {
+      margin: 18px;
+      align-self: stretch;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      background: #0d202a;
+      color: #dce8e5;
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .code-bar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-inline: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #55717a;
+    }
+
+    .code-bar span:last-child {
+      margin-left: auto;
+      color: #718891;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    pre {
+      margin: 0;
+      padding: 24px;
+      overflow: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .kw { color: #89c7c3; }
+    .fn { color: #f0bd96; }
+    .str { color: #becf91; }
+    .comment { color: #718891; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding-block: 28px 34px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      color: #69777a;
+      font-size: 12px;
+    }
+
+    .footer-inner a { text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 44px;
+        padding-top: 34px;
+      }
+      .hero-art { height: 390px; }
+      .featured { grid-template-columns: 1fr; }
+      .code-panel { min-height: 320px; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 32px, 1180px); }
+      .nav { height: 76px; }
+      .nav-links a:not(:last-child) { display: none; }
+      .hero { min-height: auto; padding-block: 44px 58px; }
+      h1 { font-size: 54px; }
+      .hero-copy { font-size: 16px; }
+      .hero-actions { align-items: stretch; flex-direction: column; }
+      .button { width: 100%; }
+      .hero-art { height: 330px; }
+      .projects { padding-block: 54px 64px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 8px; }
+      .featured-copy { padding: 28px 24px; }
+      .featured h3 { font-size: 44px; }
+      .code-panel { margin: 12px; min-height: 310px; }
+      pre { font-size: 11px; padding: 20px 16px; }
+      .footer-inner { gap: 12px; flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Coming Soon</h1>
-        <p>This site is a placeholder for future Gray Oceanic projects.</p>
-        <p class="countdown">Stay tuned!</p>
+  <header class="shell nav">
+    <a class="brand" href="#" aria-label="Gray Oceanic home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 13.2c2.2 0 2.2-1.4 4.4-1.4s2.2 1.4 4.4 1.4 2.2-1.4 4.4-1.4 2.2 1.4 4.4 1.4M3 17c2.2 0 2.2-1.4 4.4-1.4S9.6 17 11.8 17s2.2-1.4 4.4-1.4S18.4 17 20.6 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 3v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      Gray Oceanic
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="https://github.com/alexeagray" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero" id="about">
+      <div>
+        <p class="eyebrow">Marine data &amp; open source</p>
+        <h1>Tools for a changing ocean.</h1>
+        <p class="hero-copy">Gray Oceanic develops practical Python tools for environmental analysis, extreme-value modelling and marine engineering.</p>
+        <div class="hero-actions">
+          <a class="button" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="https://github.com/alexeagray" target="_blank" rel="noreferrer">View GitHub ↗</a>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="Illustration of a directional extreme-value return curve">
+        <div class="plot-label">Directional extremes · Hs</div>
+        <svg class="plot" viewBox="0 0 620 430" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#89c7c3" stop-opacity=".28"/>
+              <stop offset="100%" stop-color="#89c7c3" stop-opacity=".01"/>
+            </linearGradient>
+          </defs>
+          <g>
+            <line class="plot-grid" x1="58" y1="75" x2="580" y2="75"/>
+            <line class="plot-grid" x1="58" y1="155" x2="580" y2="155"/>
+            <line class="plot-grid" x1="58" y1="235" x2="580" y2="235"/>
+            <line class="plot-grid" x1="58" y1="315" x2="580" y2="315"/>
+            <line class="plot-axis" x1="58" y1="355" x2="580" y2="355"/>
+          </g>
+          <path class="plot-area" d="M58 318 C112 310, 130 290, 170 298 C220 306, 232 252, 276 258 C316 264, 338 205, 378 220 C422 236, 442 174, 486 188 C524 198, 548 148, 580 132 L580 355 L58 355 Z"/>
+          <path class="plot-line" d="M58 318 C112 310, 130 290, 170 298 C220 306, 232 252, 276 258 C316 264, 338 205, 378 220 C422 236, 442 174, 486 188 C524 198, 548 148, 580 132"/>
+          <circle class="plot-point" cx="486" cy="188" r="7"/>
+          <g fill="#91a3a8" font-family="system-ui" font-size="10">
+            <text x="58" y="380">N</text>
+            <text x="142" y="380">NE</text>
+            <text x="220" y="380">E</text>
+            <text x="304" y="380">SE</text>
+            <text x="388" y="380">S</text>
+            <text x="476" y="380">SW</text>
+            <text x="568" y="380">W</text>
+          </g>
+        </svg>
+        <div class="plot-stat">
+          <span>100-year maximum</span>
+          <strong>7.83 m</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell projects" id="projects">
+      <div class="section-heading">
+        <h2>Selected project</h2>
+        <p>01 / Featured</p>
+      </div>
+
+      <article class="featured">
+        <div class="featured-copy">
+          <div>
+            <div class="tag-row">
+              <span class="tag">Python</span>
+              <span class="tag">Extreme values</span>
+              <span class="tag">Open source</span>
+            </div>
+            <h3>py-covx</h3>
+            <p>Covariate-dependent marginal extremes, Heffernan–Tawn conditional models and environmental contours—available as a small, practical Python package.</p>
+            <a class="featured-link" href="https://github.com/alexeagray/py-covx" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="tag-row">
+            <span class="tag">α 0.1.1</span>
+            <span class="tag">Python ≥ 3.11</span>
+          </div>
+        </div>
+
+        <div class="code-panel" aria-label="py-covx quick start example">
+          <div class="code-bar">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span>quickstart.py</span>
+          </div>
+          <pre><code><span class="kw">from</span> py_covx <span class="kw">import</span> PPCMarginal
+
+model = PPCMarginal.<span class="fn">from_timeseries</span>(
+    hs,
+    <span class="str">"directions"</span>,
+    covariate=direction,
+    n_boot=20,
+    seed=0
+)
+
+result = model.<span class="fn">return_value</span>(
+    100.0,
+    bins=<span class="str">"W"</span>,
+    seed=0
+)
+
+<span class="kw">print</span>(result.quantiles[<span class="str">0.5</span>])</code></pre>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>© <span id="year">2026</span> Gray Oceanic</span>
+      <a href="https://github.com/alexeagray" target="_blank" rel="noreferrer">github.com/alexeagray</a>
     </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
