@@ -360,7 +360,7 @@
     @media (max-width: 900px) {
       .hero-inner { grid-template-columns: 1fr; gap: 44px; }
       .hero::before { background:
-        linear-gradient(180deg, rgba(7, 8, 58, 0.62) 0%, rgba(7, 8, 58, 0.66) 45%, rgba(7, 8, 58, 0.1) 100%); }
+        linear-gradient(180deg, rgba(7, 8, 58, 0.68) 0%, rgba(7, 8, 58, 0.68) 45%, rgba(7, 8, 58, 0.1) 100%); }
       .rose-panel { width: 100%; max-width: 560px; }
       .featured, .about-inner { grid-template-columns: 1fr; }
       .footer-inner { flex-direction: column; }
@@ -529,7 +529,7 @@ result = model.<span class="fn">return_value</span>(
     };
     sectors.forEach((s) => ["pointerenter", "focus", "click"].forEach((e) => s.addEventListener(e, () => show(s))));
 
-    // An algal bloom drifting on the sea, seen from above.
+    // An algal bloom drifting on the sea, seen from above, in a gentle swell.
     // The colours and layout follow the original ocean photo. The CSS background is the fallback.
     (() => {
       const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -549,7 +549,7 @@ result = model.<span class="fn">return_value</span>(
         precision highp float;
         uniform vec2 size;      // canvas, in CSS pixels
         uniform float scale;    // canvas pixels per CSS pixel
-        uniform float t;
+        uniform float seconds;
 
         float hash(vec2 p) {
           p = fract(p * vec2(0.1031, 0.1030));
@@ -573,6 +573,14 @@ result = model.<span class="fn">return_value</span>(
           }
           return sum / 0.97;
         }
+        // One swell train: orbital movement in xy, slope towards the light in z.
+        // A 10 s wave is 0.22 long. Other periods follow deep-water dispersion (length ~ period squared).
+        vec3 swell(vec2 p, float period, float heading, float steepness, float phase) {
+          vec2 dir = vec2(cos(heading), -sin(heading));
+          float k = 6.2832 / (0.0022 * period * period);
+          float a = sin(k * dot(p, dir) - 6.2832 / period * seconds + phase);
+          return vec3(-dir * a * steepness / k, -a * steepness * dot(dir, vec2(0.29, -0.96)));
+        }
         float segment(vec2 p, vec2 a, vec2 b) {
           vec2 d = b - a;
           return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
@@ -582,6 +590,13 @@ result = model.<span class="fn">return_value</span>(
           vec2 css = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
           float fit = max(size.x / 1.5, size.y);
           vec2 p = (css - size * 0.5) / fit + vec2(0.75, 0.5);
+          float t = seconds * 0.35; // the bloom drifts far more slowly than the waves
+
+          // Gentle swell from the south-west. Close periods beat together into sets.
+          vec3 sea = swell(p, 10.0, 0.80, 0.110, 0.0) + swell(p, 11.3, 0.70, 0.085, 1.9)
+                   + swell(p, 8.8, 0.95, 0.075, 4.1) + swell(p, 6.4, 0.52, 0.045, 2.6)
+                   + swell(p, 4.3, 1.20, 0.030, 5.2);
+          p -= sea.xy;
           float px = 1.0 / fit / scale;
 
           // Slow currents bend everything together.
@@ -646,6 +661,10 @@ result = model.<span class="fn">return_value</span>(
           float edge = 0.80 - 0.42 * clamp(dense, 0.0, 1.1);
           c = mix(c, vec3(0.008, 0.02, 0.34), 0.95 * smoothstep(edge, edge + 0.16, speck));
 
+          // Light on the faces of the swell.
+          c *= 1.0 + 1.25 * sea.z;
+          c += vec3(0.30, 0.55, 0.60) * 0.9 * pow(max(sea.z, 0.0), 1.6);
+
           gl_FragColor = vec4(c, 1.0);
         }`));
       gl.bindAttribLocation(program, 0, "p");
@@ -657,9 +676,9 @@ result = model.<span class="fn">return_value</span>(
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       const uniform = (name) => gl.getUniformLocation(program, name);
-      const size = uniform("size"), scale = uniform("scale"), time = uniform("t");
+      const size = uniform("size"), scale = uniform("scale"), time = uniform("seconds");
 
-      let frame = 0, visible = true, last = 0, elapsed = 40, quality = 1.25, frames = 0, spent = 0;
+      let frame = 0, visible = true, last = 0, elapsed = 115, quality = 1.25, frames = 0, spent = 0;
       const paint = () => {
         gl.uniform1f(time, elapsed);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -678,8 +697,8 @@ result = model.<span class="fn">return_value</span>(
       const draw = (now) => {
         frame = requestAnimationFrame(draw);
         if (now - last < 30) return; // about 30 frames a second
-        const step = Math.min(now - last, 100);
-        elapsed += step / 2000; // half speed: a bloom moves slowly
+        const step = Math.min(now - last, 200);
+        elapsed += step / 1000;
         last = now;
         // Too slow for this device: draw at a lower resolution.
         spent += step;
