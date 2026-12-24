@@ -86,20 +86,11 @@
     .nav-links a:hover { border-bottom-color: var(--mint); }
 
     .hero {
-      position: relative;
-      isolation: isolate;
       color: var(--on-dark);
-      background: #0a2a7a url("assets/bloom.webp") center / cover;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
       background:
-        linear-gradient(90deg, rgba(7, 8, 58, 0.7) 0%, rgba(7, 8, 58, 0.64) 42%, rgba(7, 8, 58, 0) 78%),
-        linear-gradient(180deg, rgba(7, 8, 58, 0.74) 0, rgba(7, 8, 58, 0.62) 76px, transparent 180px);
+        linear-gradient(90deg, rgba(7, 8, 58, 0.94) 0%, rgba(7, 8, 58, 0.86) 42%, rgba(7, 8, 58, 0.08) 100%),
+        linear-gradient(180deg, rgba(7, 8, 58, 0.7) 0, transparent 150px),
+        #0a2a7a url("assets/ocean.webp") center / cover;
     }
 
     .hero-inner {
@@ -347,8 +338,9 @@
 
     @media (max-width: 900px) {
       .hero-inner { grid-template-columns: 1fr; gap: 44px; }
-      .hero::before { background:
-        linear-gradient(180deg, rgba(7, 8, 58, 0.68) 0%, rgba(7, 8, 58, 0.68) 45%, rgba(7, 8, 58, 0.1) 100%); }
+      .hero { background:
+        linear-gradient(180deg, rgba(7, 8, 58, 0.92) 0%, rgba(7, 8, 58, 0.82) 55%, rgba(7, 8, 58, 0.3) 100%),
+        #0a2a7a url("assets/ocean.webp") center / cover; }
       .rose-panel { width: 100%; max-width: 560px; }
       .featured, .about-inner { grid-template-columns: 1fr; }
       .footer-inner { flex-direction: column; }
